@@ -10,6 +10,7 @@ from pathlib import Path
 
 from app.retriever import query
 from app.ingest import main as run_ingest
+from app.ingest import VECTOR_DIR
 
 app = FastAPI(
     title="Enterprise RAG Data Assistant",
@@ -19,6 +20,12 @@ app = FastAPI(
 
 DATA_DIR = Path("data/sample_docs")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+@app.on_event("startup")
+def initialize_vectorstore():
+    vectorstore = Path(VECTOR_DIR)
+    if not vectorstore.exists() or not any(vectorstore.iterdir()):
+        run_ingest()
 
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=3)
@@ -61,7 +68,7 @@ async def upload_file(file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(400, "No filename")
 
-    dest = DATA_DIR / file.filename
+    dest = DATA_DIR / Path(file.filename).name
     with dest.open("wb") as f:
         shutil.copyfileobj(file.file, f)
 

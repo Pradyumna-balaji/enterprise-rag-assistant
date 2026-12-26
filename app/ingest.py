@@ -15,9 +15,9 @@ from langchain_community.document_loaders import (
     TextLoader,
     DirectoryLoader,
 )
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from langchain_community.vectorstores import Chroma
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
 
 DATA_DIR = Path("data/sample_docs")
 VECTOR_DIR = "vectorstore"
@@ -77,7 +77,7 @@ def build_vectorstore(chunks, persist_directory: str = VECTOR_DIR):
         persist_directory=persist_directory,
         collection_name=COLLECTION_NAME,
     )
-    vectorstore.persist()
+    # Chroma persists automatically with a persist_directory.
     print(f"Vector store persisted to {persist_directory}")
     return vectorstore
 
